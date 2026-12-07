@@ -86,7 +86,23 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL') ?: env('DATABASE_URL_UNPOOLED'),
+            'url' => env('DB_URL') ?: env('DATABASE_URL') ?: env('DATABASE_URL_UNPOOLED'),
+            'migration_url' => env('DATABASE_URL_UNPOOLED'),
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('PGPORT', '5432'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('DB_USERNAME', 'root'),
+            'password' => env('DB_PASSWORD', ''),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'require'),
+        ],
+
+        'pgsql_direct' => [
+            'driver' => 'pgsql',
+            'url' => env('DATABASE_URL_UNPOOLED') ?: env('DB_URL') ?: env('DATABASE_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('PGPORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),

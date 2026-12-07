@@ -5,9 +5,12 @@ namespace App\Providers;
 use App\Enums\InvitationStatus;
 use App\Models\Invitation;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +26,24 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! app()->isProduction());
+
+        if ($this->app->runningInConsole()) {
+            Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+                if (! str_starts_with((string) $event->command, 'migrate')) {
+                    return;
+                }
+
+                if (config('database.default') !== 'pgsql') {
+                    return;
+                }
+
+                $directUrl = config('database.connections.pgsql.migration_url');
+                if (is_string($directUrl) && $directUrl !== '') {
+                    config(['database.connections.pgsql.url' => $directUrl]);
+                    DB::purge('pgsql');
+                }
+            });
+        }
 
         RateLimiter::for('login', function (Request $request): Limit {
             $email = Str::lower($request->string('email')->toString());
