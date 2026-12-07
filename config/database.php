@@ -98,6 +98,12 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'require'),
+            'options' => [
+                PDO::ATTR_EMULATE_PREPARES => filter_var(
+                    env('DB_PGSQL_EMULATE_PREPARES', true),
+                    FILTER_VALIDATE_BOOLEAN,
+                ),
+            ],
         ],
 
         'pgsql_direct' => [
